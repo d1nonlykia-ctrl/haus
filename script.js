@@ -39,18 +39,28 @@ function boot(){let u=null,k=false;try{k=!!localStorage.getItem('bh_sess');u=loc
   if(u&&ACC.some(a=>a.u===u))enter(u,k);else{authMode=ACC.length?'in':'up';render()}}
 const HERO='<svg viewBox="0 0 390 195" width="100%" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cffb"/><stop offset="1" stop-color="#e8f2ff"/></linearGradient><linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b8cff"/><stop offset="1" stop-color="#1c56d6"/></linearGradient></defs><rect width="390" height="195" fill="url(#sk)"/><ellipse cx="80" cy="42" rx="38" ry="10" fill="#fff" opacity=".6"/><ellipse cx="125" cy="34" rx="28" ry="9" fill="#fff" opacity=".6"/><circle cx="292" cy="56" r="33" fill="#7cc4ff" opacity=".55"/><circle cx="292" cy="56" r="18" fill="#4fb8f8"/><rect x="42" y="92" width="64" height="94" rx="8" fill="#8fbdf6" opacity=".6"/><rect x="60" y="68" width="96" height="118" rx="10" fill="url(#b1)"/><rect x="162" y="104" width="78" height="82" rx="9" fill="#5ca6ff"/><rect x="246" y="80" width="86" height="106" rx="10" fill="#1c5ee0"/><g fill="#fff" opacity=".88"><rect x="72" y="82" width="14" height="14" rx="3"/><rect x="94" y="82" width="14" height="14" rx="3"/><rect x="116" y="82" width="14" height="14" rx="3"/><rect x="72" y="106" width="14" height="14" rx="3"/><rect x="94" y="106" width="14" height="14" rx="3"/><rect x="116" y="106" width="14" height="14" rx="3"/><rect x="176" y="118" width="12" height="12" rx="3"/><rect x="198" y="118" width="12" height="12" rx="3"/><rect x="176" y="140" width="12" height="12" rx="3"/><rect x="198" y="140" width="12" height="12" rx="3"/><rect x="262" y="94" width="13" height="13" rx="3"/><rect x="284" y="94" width="13" height="13" rx="3"/><rect x="262" y="118" width="13" height="13" rx="3"/><rect x="284" y="118" width="13" height="13" rx="3"/></g><rect x="98" y="160" width="18" height="26" rx="3" fill="#0d3d9e"/><rect x="284" y="158" width="18" height="28" rx="3" fill="#0d3d9e"/><rect y="186" width="390" height="9" fill="#c5d3ec"/></svg>';
 const HOUSE='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M12 3 2.5 11.5H5V20h5v-6h4v6h5v-8.5h2.5z"/></svg>';
+const SV=p=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const IC_U=SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>');
+const IC_L=SV('<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>');
+const IC_E=SV('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+function fld(id,label,type,ic,ac,extra){return `<label class="gl">${label}<span class="fw"><i>${ic}</i><input id="${id}" class="gi" type="${type}" autocomplete="${ac}" required${extra||''}>${type==='password'?`<button type="button" class="eye" onclick="eye('${id}')" aria-label="Show or hide password">${IC_E}</button>`:''}</span></label>`}
+function eye(id){const i=$(id);i.type=i.type==='password'?'text':'password'}
+function strength(){const p=$('ap').value;let n=0;
+  if(p.length>=6)n++;if(p.length>=10)n++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))n++;if(/\d|[^A-Za-z0-9]/.test(p))n++;
+  $('sb').style.width=(p?n*25:0)+'%';$('sb').dataset.l=n;$('st').textContent=p?['Too weak','Weak','Okay','Good','Strong'][n]:''}
 function vAuth2(){const up=authMode==='up';
   return `<div class="auth"><div class="hero">${HERO}</div>
   <div class="brand"><span class="logo">${HOUSE}</span><span>Tahanan</span></div>
   <p class="tag2">Rooms, tenants and rent, all in one calm place.</p>
-  <div class="acard"><h2>${up?'Create account':'Sign in'}</h2>
+  <div class="acard"><div class="seg"><button type="button" class="${up?'':'on'}" onclick="authMode='in';render()">Log in</button><button type="button" class="${up?'on':''}" onclick="authMode='up';render()">Create account</button></div>
+  <h2>${up?'Create your account':'Welcome back'}</h2>
+  <p class="sub2">${up?'Choose a username and password to start managing your rooms.':'Log in to see your rooms, tenants and payments.'}</p>
   <form onsubmit="doAuth(event)">
-  <label class="gl">Username<input id="au" class="gi" autocomplete="username" required></label>
-  <label class="gl">Password<input id="ap" class="gi" type="password" autocomplete="${up?'new-password':'current-password'}" required></label>
-  ${up?'<label class="gl">Confirm password<input id="ap2" class="gi" type="password" autocomplete="new-password" required></label>':''}
+  ${fld('au','Username','text',IC_U,'username')}
+  ${fld('ap','Password','password',IC_L,up?'new-password':'current-password',up?' oninput="strength()"':'')}
+  ${up?'<div class="meter"><div id="sb" data-l="0"></div></div><div class="mt" id="st"></div>'+fld('ap2','Confirm password','password',IC_L,'new-password'):''}
   <label class="gk"><input id="ak" type="checkbox"> Keep me signed in on this device</label>
-  <button class="gb">${up?'Create account':'Sign in'}</button></form>
-  <p class="gsub">${up?'Already have an account?':'New here?'} <button type="button" class="lnk" onclick="authMode='${up?'in':'up'}';render()">${up?'Sign in':'Create an account'}</button></p>
+  <button class="gb">${up?'Create account':'Log in'}</button></form>
   ${up&&!ACC.length?'<p class="gsub" style="font-size:12px">Any records already saved in this browser will move into this first account.</p>':''}</div></div>`}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
