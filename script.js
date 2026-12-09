@@ -12,7 +12,7 @@ async function doAuth(e){e.preventDefault();
   if(!(window.crypto&&crypto.subtle))return toast('This browser can’t secure passwords here.');
   const u=$('au').value.trim().toLowerCase(),p=$('ap').value;
   if(authMode==='up'){
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u))return toast('Enter a valid email address.');
+    if(!/^[a-z0-9_.@-]{3,40}$/.test(u))return toast('Username: 3–40 letters, numbers, . _ - @');
     if(p.length<6)return toast('Password must be at least 6 characters.');
     if(p!==$('ap2').value)return toast('Passwords don’t match.');
     if(ACC.some(a=>a.u===u))return toast('That username is taken.');
@@ -37,22 +37,21 @@ function vAuth(){const up=authMode==='up';
   ${up&&!ACC.length?'<p class="mute" style="font-size:12px">Any records already saved in this browser will move into this first account.</p>':''}</div>`}
 function boot(){let u=null,k=false;try{k=!!localStorage.getItem('bh_sess');u=localStorage.getItem('bh_sess')||sessionStorage.getItem('bh_sess')}catch(e){}
   if(u&&ACC.some(a=>a.u===u))enter(u,k);else{authMode=ACC.length?'in':'up';render()}}
-function vAuth2(){
-  if(authStep===2){const up=authMode==='up';
-    return `<div class="gate"><h2>${up?'Create your password':'Welcome back'}</h2>
-    <p class="gsub">${esc(authEmail)}<button type="button" class="lnk" onclick="authStep=1;render()">Change</button></p>
-    <form onsubmit="doAuth(event)"><input type="hidden" id="au" value="${esc(authEmail)}">
-    <label class="gl">Password<input id="ap" class="gi" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'At least 6 characters':'Enter your password'}" required></label>
-    ${up?'<label class="gl">Confirm password<input id="ap2" class="gi" type="password" autocomplete="new-password" placeholder="Repeat your password" required></label>':''}
-    <label class="gk"><input id="ak" type="checkbox"> Keep me signed in on this device</label>
-    <button class="gb">${up?'Create account':'Sign in'} <i></i></button></form>
-    ${up&&!ACC.length?'<p class="gsub" style="font-size:12px;margin:14px 0 0">Any records already saved in this browser will move into this first account.</p>':''}</div>`}
-  return `<div class="gate"><h2>Continue to Haven House Manager</h2>
-  <form onsubmit="nextStep(event)"><label class="gl">Email address<input id="em" class="gi" type="text" inputmode="email" autocomplete="email" placeholder="Enter your email address" required></label>
-  <button class="gb">Continue <i></i></button></form></div>`}
-function nextStep(e){e.preventDefault();const em=$('em').value.trim().toLowerCase(),known=ACC.some(a=>a.u===em);
-  if(!known&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Enter a valid email address.');
-  authEmail=em;authMode=known?'in':'up';authStep=2;render()}
+const HERO='<svg viewBox="0 0 390 195" width="100%" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cffb"/><stop offset="1" stop-color="#e8f2ff"/></linearGradient><linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b8cff"/><stop offset="1" stop-color="#1c56d6"/></linearGradient></defs><rect width="390" height="195" fill="url(#sk)"/><ellipse cx="80" cy="42" rx="38" ry="10" fill="#fff" opacity=".6"/><ellipse cx="125" cy="34" rx="28" ry="9" fill="#fff" opacity=".6"/><circle cx="292" cy="56" r="33" fill="#7cc4ff" opacity=".55"/><circle cx="292" cy="56" r="18" fill="#4fb8f8"/><rect x="42" y="92" width="64" height="94" rx="8" fill="#8fbdf6" opacity=".6"/><rect x="60" y="68" width="96" height="118" rx="10" fill="url(#b1)"/><rect x="162" y="104" width="78" height="82" rx="9" fill="#5ca6ff"/><rect x="246" y="80" width="86" height="106" rx="10" fill="#1c5ee0"/><g fill="#fff" opacity=".88"><rect x="72" y="82" width="14" height="14" rx="3"/><rect x="94" y="82" width="14" height="14" rx="3"/><rect x="116" y="82" width="14" height="14" rx="3"/><rect x="72" y="106" width="14" height="14" rx="3"/><rect x="94" y="106" width="14" height="14" rx="3"/><rect x="116" y="106" width="14" height="14" rx="3"/><rect x="176" y="118" width="12" height="12" rx="3"/><rect x="198" y="118" width="12" height="12" rx="3"/><rect x="176" y="140" width="12" height="12" rx="3"/><rect x="198" y="140" width="12" height="12" rx="3"/><rect x="262" y="94" width="13" height="13" rx="3"/><rect x="284" y="94" width="13" height="13" rx="3"/><rect x="262" y="118" width="13" height="13" rx="3"/><rect x="284" y="118" width="13" height="13" rx="3"/></g><rect x="98" y="160" width="18" height="26" rx="3" fill="#0d3d9e"/><rect x="284" y="158" width="18" height="28" rx="3" fill="#0d3d9e"/><rect y="186" width="390" height="9" fill="#c5d3ec"/></svg>';
+const HOUSE='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M12 3 2.5 11.5H5V20h5v-6h4v6h5v-8.5h2.5z"/></svg>';
+function vAuth2(){const up=authMode==='up';
+  return `<div class="auth"><div class="hero">${HERO}</div>
+  <div class="brand"><span class="logo">${HOUSE}</span><span>Tahanan</span></div>
+  <p class="tag2">Rooms, tenants and rent, all in one calm place.</p>
+  <div class="acard"><h2>${up?'Create account':'Sign in'}</h2>
+  <form onsubmit="doAuth(event)">
+  <label class="gl">Username<input id="au" class="gi" autocomplete="username" required></label>
+  <label class="gl">Password<input id="ap" class="gi" type="password" autocomplete="${up?'new-password':'current-password'}" required></label>
+  ${up?'<label class="gl">Confirm password<input id="ap2" class="gi" type="password" autocomplete="new-password" required></label>':''}
+  <label class="gk"><input id="ak" type="checkbox"> Keep me signed in on this device</label>
+  <button class="gb">${up?'Create account':'Sign in'}</button></form>
+  <p class="gsub">${up?'Already have an account?':'New here?'} <button type="button" class="lnk" onclick="authMode='${up?'in':'up'}';render()">${up?'Sign in':'Create an account'}</button></p>
+  ${up&&!ACC.length?'<p class="gsub" style="font-size:12px">Any records already saved in this browser will move into this first account.</p>':''}</div></div>`}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'i'+(S.seq++);
@@ -86,6 +85,7 @@ function acct(t){
 function balTag(a){return a.bal>0.009?`<span class="tag t-bad">Owes ${peso(a.bal)}${a.od?' · '+a.od+'d late':''}</span>`:a.bal<-0.009?`<span class="tag t-ok">Credit ${peso(-a.bal)}</span>`:`<span class="tag t-ok">Paid up</span>`}
 function go(t,p){tab=t;if(t==='pay'&&p)payT=p;render();scrollTo(0,0)}
 function render(){
+  document.querySelector('header').style.display=KEY?'':'none';
   $('who').innerHTML=KEY?`<span style="font-size:13px">👤 ${esc(USER)}</span> <button class="s" onclick="signOut()">Sign out</button>`:'';
   if(!KEY){$('nav').innerHTML='';$('app').innerHTML=vAuth2();return}
   $('nav').innerHTML=[['home','Dashboard'],['rooms','Rooms'],['tenants','Tenants'],['pay','Payments'],['rep','Reports']].map(x=>`<button class="${tab===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
@@ -109,7 +109,7 @@ function vHome(){
   <li><b>Tenants:</b> add a tenant, pick an available room, move-in date, due day and required deposit. Full rooms are hidden, so double assignment is blocked.</li>
   <li><b>Payments:</b> record rent or deposit payments. A receipt is generated each time; copy it to send or paste into a document.</li>
   <li><b>Unpaid balances:</b> rent is charged each month on the due day. Use the “Outstanding” filter on Tenants to list who still owes.</li>
-  <li><b>Reports:</b> view the occupancy report, the 6-month income forecast and make a backup. Records save automatically in this browser.</li></ol>
+  <li><b>Reports:</b> view the occupancy report and the 6-month income forecast. Records save automatically in this browser.</li></ol>
   ${S.rooms.length?'':'<p><button class="b" onclick="sample()">Load sample data</button></p>'}</div>`;
 }
 function vRooms(){
@@ -169,7 +169,7 @@ function addPay(e){e.preventDefault();const t=ten($('pt').value);if(!t)return;
   const p={id:uid(),tenantId:t.id,type:$('py').value,amount:+$('pa').value,date:$('pd').value,note:$('pn').value.trim(),no:'OR-'+String(S.rcpt++).padStart(4,'0')};
   S.payments.push(p);save();payT=t.id;render();rcpt(p.id)}
 function rcpt(id){const p=S.payments.find(x=>x.id===id),t=ten(p.tenantId),a=acct(t);
-  const L=['HAVEN HOUSE — OFFICIAL RECEIPT','------------------------------','Receipt no: '+p.no,'Date:       '+fd(p.date),'Received from: '+t.name,'Room:       '+(room(t.roomId)?.name||'—'),'Payment for: '+(p.type==='rent'?'Monthly rent':'Security deposit'),'Amount:     '+peso(p.amount)];
+  const L=['TAHANAN — OFFICIAL RECEIPT','------------------------------','Receipt no: '+p.no,'Date:       '+fd(p.date),'Received from: '+t.name,'Room:       '+(room(t.roomId)?.name||'—'),'Payment for: '+(p.type==='rent'?'Monthly rent':'Security deposit'),'Amount:     '+peso(p.amount)];
   if(p.note)L.push('Note:       '+p.note);
   L.push('------------------------------','Rent balance now: '+(a.bal>0?peso(a.bal)+' (unpaid)':'Paid up'),'Deposit paid: '+peso(a.dep)+' of '+peso(t.deposit),'','Thank you!');
   $('mt').textContent='Receipt '+p.no;$('mx').value=L.join('\n');$('modal').style.display='flex'}
@@ -186,12 +186,8 @@ function vRep(){
   return `<div class="card"><h2>Occupancy report</h2><p>Occupancy: <b>${act.length}/${cap} beds${cap?' ('+Math.round(act.length/cap*100)+'%)':''}</b> · Outstanding: <b>${peso(owed)}</b></p>
   ${S.rooms.length?`<div class="tw"><table><tr><th>Room</th><th>Tenants</th><th class="n">Rate</th><th>Status</th></tr>${S.rooms.map(r=>{const ts=act.filter(t=>t.roomId===r.id);return `<tr><td>${esc(r.name)}</td><td>${ts.length?ts.map(t=>esc(t.name)).join(', '):'<span class="mute">Vacant</span>'}</td><td class="n">${peso(r.rate)}</td><td><span class="tag ${ts.length>=r.cap?'t-warn':'t-ok'}">${ts.length}/${r.cap} ${ts.length>=r.cap?'Full':'Available'}</span></td></tr>`}).join('')}</table></div>`:'<p class="mute">No rooms yet.</p>'}</div>
   <div class="card"><h2>Expected rental income (next 6 months)</h2><div class="tw"><table><tr><th>Month</th><th class="n">Expected (current tenants)</th><th class="n">If all beds filled</th></tr>${fc.map(f=>`<tr><td>${f.m}</td><td class="n">${peso(f.e)}</td><td class="n">${peso(maxI)}</td></tr>`).join('')}</table></div>
-  <p class="mute">Based on each active tenant’s monthly rate. ${peso(owed)} in unpaid balances is not included.</p></div>
-  <div class="card"><h2>Save &amp; backup</h2><p class="mute">Records save automatically in this browser. For a backup (or to move to another device), press Export, copy the text and keep it safe. To restore, paste it and press Import.</p>
-  <textarea id="bk" style="height:90px"></textarea><div class="row" style="margin-top:8px"><button class="b" onclick="$('bk').value=JSON.stringify(S);$('bk').select()">Export</button><button class="s" onclick="imp()">Import</button><button class="s d" onclick="wipe()">Erase all records</button></div></div>`;
+  <p class="mute">Based on each active tenant’s monthly rate. ${peso(owed)} in unpaid balances is not included.</p></div>`;
 }
-function imp(){try{const d=JSON.parse($('bk').value);if(!d.rooms||!d.tenants||!d.payments)throw 0;S=Object.assign({rooms:[],tenants:[],payments:[],seq:1,rcpt:1},d);save();render();toast('Backup restored.')}catch(e){toast('That isn’t a valid backup.')}}
-function wipe(){if(!wipe.c){wipe.c=1;return toast('Tap “Erase all records” again to confirm.')}wipe.c=0;S={rooms:[],tenants:[],payments:[],seq:1,rcpt:1};save();render()}
 function sample(){const d=new Date(),m=n=>iso(new Date(d.getFullYear(),d.getMonth()-n,5));
   S.rooms=[{id:'r1',name:'Room 1',rate:3500,cap:1},{id:'r2',name:'Room 2',rate:2500,cap:2},{id:'r3',name:'Room 3',rate:4000,cap:1}];
   S.tenants=[{id:'t1',name:'Maria Santos',contact:'0917 000 0001',roomId:'r1',moveIn:m(3),dueDay:5,rate:3500,deposit:3500,active:true,moveOut:''},{id:'t2',name:'Juan Dela Cruz',contact:'0917 000 0002',roomId:'r2',moveIn:m(2),dueDay:5,rate:2500,deposit:2500,active:true,moveOut:''}];
