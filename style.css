@@ -41,9 +41,6 @@ header .s{color:inherit;border-color:rgba(255,255,255,.5)}
 .gate h2{text-align:center;font-size:22px;margin:0 0 26px}
 .gate .gsub{text-align:center;color:var(--mute);margin:-14px 0 18px;font-size:14px;word-break:break-all}
 .gate .lnk{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;padding:0 0 0 6px;text-decoration:underline}
-.gate .gg{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;border:0;border-radius:99px;background:var(--card);color:var(--mute);font:inherit;font-size:17px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.14)}
-.gate .or{display:flex;align-items:center;gap:14px;color:var(--mute);margin:22px 0;font-size:17px}
-.gate .or:before,.gate .or:after{content:"";flex:1;height:1px;background:var(--line)}
 .gate .gl{font-size:16px;color:var(--ink);gap:8px;margin-bottom:14px;flex:none}
 .gate .gi{padding:13px 18px;border:0;border-radius:99px;background:var(--bg);font-size:17px}
 .gate .gk{flex-direction:row;align-items:center;gap:8px;font-size:14px;margin-bottom:6px;flex:none}
