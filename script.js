@@ -22,7 +22,6 @@ async function doAuth(e){e.preventDefault();
   }else{
     if(Date.now()<lockUntil)return toast('Too many attempts. Wait '+Math.ceil((lockUntil-Date.now())/1000)+'s.');
     const a=ACC.find(x=>x.u===u);
-    if(a&&a.g)return toast('This email uses Google sign-in. Go back and tap Continue with Google.');
     if(a&&await hashPw(p,a.salt)===a.h){fails=0;enter(u,$('ak').checked)}
     else{if(++fails>=5){lockUntil=Date.now()+30000;fails=0}toast('Wrong username or password.')}
   }}
@@ -38,7 +37,6 @@ function vAuth(){const up=authMode==='up';
   ${up&&!ACC.length?'<p class="mute" style="font-size:12px">Any records already saved in this browser will move into this first account.</p>':''}</div>`}
 function boot(){let u=null,k=false;try{k=!!localStorage.getItem('bh_sess');u=localStorage.getItem('bh_sess')||sessionStorage.getItem('bh_sess')}catch(e){}
   if(u&&ACC.some(a=>a.u===u))enter(u,k);else{authMode=ACC.length?'in':'up';render()}}
-const GLOGO='<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function vAuth2(){
   if(authStep===2){const up=authMode==='up';
     return `<div class="gate"><h2>${up?'Create your password':'Welcome back'}</h2>
@@ -50,51 +48,11 @@ function vAuth2(){
     <button class="gb">${up?'Create account':'Sign in'} <i></i></button></form>
     ${up&&!ACC.length?'<p class="gsub" style="font-size:12px;margin:14px 0 0">Any records already saved in this browser will move into this first account.</p>':''}</div>`}
   return `<div class="gate"><h2>Continue to Haven House Manager</h2>
-  <button type="button" class="gg" onclick="googleBtn()">${GLOGO}<span>Continue with Google</span></button>
-  <div class="or"><span>or</span></div>
   <form onsubmit="nextStep(event)"><label class="gl">Email address<input id="em" class="gi" type="text" inputmode="email" autocomplete="email" placeholder="Enter your email address" required></label>
   <button class="gb">Continue <i></i></button></form></div>`}
 function nextStep(e){e.preventDefault();const em=$('em').value.trim().toLowerCase(),known=ACC.some(a=>a.u===em);
   if(!known&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Enter a valid email address.');
-  if(known&&ACC.find(a=>a.u===em).g)return toast('This email uses Google sign-in. Tap Continue with Google.');
   authEmail=em;authMode=known?'in':'up';authStep=2;render()}
-/* ================= GOOGLE SIGN-IN =================
-   1. Go to https://console.cloud.google.com -> APIs & Services -> Credentials
-   2. Create credentials -> OAuth client ID -> Application type: Web application
-   3. Under "Authorized JavaScript origins" add where you run the app,
-      e.g. http://localhost:5500 (VS Code Live Server) or https://your-site.com
-   4. Copy the Client ID and paste it between the quotes below.
-   (It will NOT work by double-clicking index.html: use Live Server or a web host.) */
-const GOOGLE_CLIENT_ID='';
-let gTok=null;
-function loadGsi(){return new Promise((res,rej)=>{
-  if(window.google&&google.accounts&&google.accounts.oauth2)return res();
-  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
-  s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-function initGoogle(){
-  if(!GOOGLE_CLIENT_ID||location.protocol==='file:')return;
-  loadGsi().then(()=>{gTok=google.accounts.oauth2.initTokenClient({
-    client_id:GOOGLE_CLIENT_ID,scope:'openid email profile',callback:gDone,
-    error_callback:()=>toast('Google sign-in was cancelled.')})}).catch(()=>{})}
-function googleBtn(){
-  if(!GOOGLE_CLIENT_ID)return toast('Paste your Google Client ID into script.js first (see GOOGLE_CLIENT_ID).');
-  if(location.protocol==='file:')return toast('Google sign-in needs http(s). Use VS Code Live Server or a web host.');
-  if(!gTok)return toast('Google is still loading. Try again in a moment.');
-  gTok.requestAccessToken({prompt:'select_account'});
-}
-async function gDone(r){
-  if(!r||r.error)return toast('Google sign-in failed.');
-  try{
-    const i=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();
-    if(!i.email||i.email_verified===false)throw 0;
-    const u=i.email.toLowerCase();
-    if(!ACC.some(a=>a.u===u)){
-      if(!ACC.length){try{const old=localStorage.getItem('bh_v1');if(old&&!localStorage.getItem('bh_v1_'+u))localStorage.setItem('bh_v1_'+u,old)}catch(x){}}
-      ACC.push({u,g:1,n:i.name||''});saveAcc();
-    }
-    enter(u,true);toast('Welcome, '+(i.given_name||u)+'!');
-  }catch(e){toast('Couldn’t read your Google account. Try again.')}
-}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'i'+(S.seq++);
@@ -240,4 +198,3 @@ function sample(){const d=new Date(),m=n=>iso(new Date(d.getFullYear(),d.getMont
   S.payments=[{id:'p1',tenantId:'t1',type:'deposit',amount:3500,date:m(3),note:'',no:'OR-0001'},{id:'p2',tenantId:'t1',type:'rent',amount:10500,date:m(1),note:'3 months',no:'OR-0002'},{id:'p3',tenantId:'t2',type:'deposit',amount:1000,date:m(2),note:'partial',no:'OR-0003'},{id:'p4',tenantId:'t2',type:'rent',amount:2500,date:m(2),note:'',no:'OR-0004'}];
   S.seq=50;S.rcpt=5;save();render()}
 boot();
-initGoogle();
