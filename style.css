@@ -37,13 +37,43 @@ ol{margin:0;padding-left:20px}ol li{margin-bottom:4px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 header .s{color:inherit;border-color:rgba(255,255,255,.5)}
 .fg{display:grid;gap:10px}
-.gate{max-width:420px;margin:28px auto;background:var(--card);border-radius:28px;padding:30px 28px 28px;box-shadow:0 10px 40px rgba(0,0,0,.14)}
-.gate h2{text-align:center;font-size:22px;margin:0 0 26px}
-.gate .gsub{text-align:center;color:var(--mute);margin:-14px 0 18px;font-size:14px;word-break:break-all}
-.gate .lnk{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;padding:0 0 0 6px;text-decoration:underline}
-.gate .gl{font-size:16px;color:var(--ink);gap:8px;margin-bottom:14px;flex:none}
-.gate .gi{padding:13px 18px;border:0;border-radius:99px;background:var(--bg);font-size:17px}
-.gate .gk{flex-direction:row;align-items:center;gap:8px;font-size:14px;margin-bottom:6px;flex:none}
-.gate .gk input{width:auto}
-.gate .gb{width:100%;margin-top:10px;padding:13px;border-radius:99px;border:1px solid var(--acc);background:linear-gradient(#4b8573,#2f6b5a);color:#fff;font:inherit;font-size:18px;cursor:pointer}
-.gate .gb i{display:inline-block;margin-left:10px;border:5px solid transparent;border-left:8px solid rgba(255,255,255,.6);border-right:0;vertical-align:middle}
+
+/* ===== Tahanan blue theme ===== */
+:root{--bg:#eaf2fe;--bg2:#d3e4ff;--field:#ebf2fd;--card:#fff;--ink:#0f2350;--mute:#5d6f94;--line:#d5e1f5;--acc:#1f5fe0;--acc-ink:#fff;--run:rgba(15,35,80,.17)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1630;--bg2:#091024;--field:#0f1c3d;--card:#14224a;--ink:#e8eefc;--mute:#9db0d6;--line:#263b6e;--acc:#6aa5ff;--acc-ink:#06122e;--run:rgba(150,185,255,.13)}}
+:root[data-theme="dark"]{--bg:#0c1630;--bg2:#091024;--field:#0f1c3d;--card:#14224a;--ink:#e8eefc;--mute:#9db0d6;--line:#263b6e;--acc:#6aa5ff;--acc-ink:#06122e;--run:rgba(150,185,255,.13)}
+html{background:var(--bg)}
+body{background:linear-gradient(135deg,var(--bg),var(--bg2)) fixed;min-height:100vh}
+header,main{position:relative;z-index:1}
+header{background:linear-gradient(135deg,#1d5fe0,#3a8fff);color:#fff}
+header .s{color:#fff;border-color:rgba(255,255,255,.55)}
+.card{border-radius:16px;box-shadow:0 6px 20px rgba(31,95,224,.08)}
+input,select,textarea{background:var(--field);border-radius:12px}
+button.b{background:linear-gradient(135deg,#1d5fe0,#3a8fff);color:#fff;border-radius:12px}
+#toast,#modal{z-index:50}
+.auth{max-width:420px;margin:18px auto 40px;text-align:center}
+.hero{max-width:390px;margin:0 auto;border-radius:6px;overflow:hidden;line-height:0}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:32px;font-weight:800;color:var(--acc)}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3a8fff,#1d5fe0);display:inline-flex;align-items:center;justify-content:center}
+.tag2{color:var(--mute);margin:4px 0 16px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:left;box-shadow:0 10px 30px rgba(31,95,224,.14)}
+.acard h2{font-size:21px;margin:0 0 14px}
+.acard .gl{font-size:15px;color:var(--ink);gap:6px;margin-bottom:14px;flex:none}
+.acard .gi{padding:13px 14px;border-radius:14px;font-size:16px}
+.acard .gk{flex-direction:row;align-items:center;gap:8px;font-size:14px;margin-bottom:14px;flex:none}
+.acard .gk input{width:auto}
+.acard .gb{width:100%;padding:13px;border:1px solid #1a54cc;border-radius:14px;background:linear-gradient(135deg,#1d5fe0,#3a8fff);color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+.acard .gsub{text-align:center;color:var(--mute);margin:14px 0 0;font-size:14px}
+.acard .lnk{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;font-weight:600;padding:0 0 0 4px}
+/* running cat & rat shadows */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;color:var(--run)}
+.bg svg{position:absolute;left:0;animation:run 18s linear infinite,bob .45s ease-in-out infinite}
+.bg .cat{width:130px;height:65px;bottom:10px;animation-delay:-9s,0s}
+.bg .rat{width:84px;height:42px;bottom:16px;animation-delay:-5.5s,.1s;animation-duration:18s,.3s}
+.bg .rev{animation-name:runl,bob;scale:-1 1}
+.bg .cat.rev{bottom:auto;top:62%;animation-delay:-4s,0s}
+.bg .rat.rev{bottom:auto;top:calc(62% + 8px);animation-delay:-.5s,.1s}
+@keyframes run{from{transform:translateX(-28vw)}to{transform:translateX(112vw)}}
+@keyframes runl{from{transform:translateX(112vw)}to{transform:translateX(-28vw)}}
+@keyframes bob{50%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.bg{display:none}}
